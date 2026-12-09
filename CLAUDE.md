@@ -98,7 +98,7 @@ The Arrábida hiking page content (route, description; prices now come from the 
 Photos: store under `assets/photos/`, compress to ~1600 px wide JPG/WebP (< 300 KB), always with descriptive `alt` text.
 
 ## Open items
-- RNAAT registration number is blank in every footer (`<span id="rnaat">`) — required before advertising.
+- (Done Dec 2026) RNAAT n.º 1289/2026 is in every footer (`<span id="rnaat">`, homepage + `_template.html`).
 - Group sizes and cancellation policy are still "to confirm" in the Drive docs.
 - Logo source is only 584 px; ask for an SVG or larger PNG for big uses.
 
