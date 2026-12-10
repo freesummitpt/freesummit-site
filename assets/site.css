@@ -58,9 +58,13 @@ a{color:inherit}
 
 /* INCLUDED STRIP */
 .strip{border-bottom:1.5px solid var(--ink)}
-.strip ul{list-style:none;margin:0;padding:18px 0;display:flex;flex-wrap:wrap;gap:8px 32px;font-weight:600;font-size:15px}
-.strip li{display:flex;align-items:center;gap:10px}
-.strip li::before{content:"";width:9px;height:9px;border:2px solid var(--accent);border-radius:50%}
+/* Always one line: text and gaps shrink with the width (sized for the longer Portuguese text).
+   Only on narrow phones do whole items move to a new line; an item's text never breaks. */
+.strip .wrap{container-type:inline-size}
+.strip ul{list-style:none;margin:0;padding:18px 0;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:.6em 2em;font-weight:600;font-size:15px;font-size:clamp(12px,1.62cqi,15px)}
+.strip li{display:flex;align-items:center;gap:.65em;white-space:nowrap}
+.strip li::before{content:"";flex:none;width:.6em;height:.6em;background:var(--accent);border-radius:50%}
+@container (max-width:720px){.strip ul{flex-wrap:wrap;justify-content:flex-start;font-size:14px}}
 
 /* ACTIVITY GROUPS */
 .groups{padding:clamp(56px,8vw,104px) 0 clamp(40px,6vw,72px)}
@@ -69,7 +73,9 @@ a{color:inherit}
 .intro p{max-width:46ch;margin:0;color:var(--ink-soft);font-weight:500}
 .group{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,2fr);gap:24px 56px;padding:40px 0 48px;border-top:3px solid var(--ink)}
 @media (max-width:900px){.group{grid-template-columns:1fr}}
-.group-head h3{font-size:clamp(30px,4.2vw,50px);margin:0 0 14px}
+.group-head{container-type:inline-size}
+/* Sized to its column so one-word Portuguese titles (CAMINHADAS) never run into the list */
+.group-head h3{font-size:clamp(30px,4.2vw,50px);font-size:min(clamp(30px,4.2vw,50px),10cqi);margin:0 0 14px}
 .group-head p{margin:0 0 14px;color:var(--ink-soft);max-width:36ch}
 .group-head .count{font-weight:700;font-size:14px}
 .spots{list-style:none;margin:0;padding:0}
@@ -107,7 +113,9 @@ a{color:inherit}
 .book{background:var(--book-bg);color:var(--book-ink);padding:clamp(64px,9vw,112px) 0}
 .book-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px}
 @media (max-width:860px){.book-grid{grid-template-columns:1fr}}
-.book h2{font-size:clamp(40px,6.5vw,80px);margin:0 0 20px}
+.book-grid > div:first-child{container-type:inline-size}
+/* Sized to its column so RESERVAR never runs into the form */
+.book h2{font-size:clamp(40px,6.5vw,80px);font-size:min(clamp(40px,6.5vw,80px),12.5cqi);margin:0 0 20px}
 .book .lede{max-width:40ch;margin:0 0 28px;font-weight:500}
 .direct p{margin:0 0 12px}
 .direct a{font-weight:700;text-decoration:none;border-bottom:1.5px solid currentColor}
@@ -127,6 +135,10 @@ fieldset{border:none;margin:0;padding:0}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg label{margin:0;font-weight:600;display:flex;align-items:center;gap:8px;border:1.5px solid var(--book-ink);padding:10px 14px;border-radius:4px;cursor:pointer}
 .seg input{width:auto;accent-color:var(--book-ink)}
+/* No glow on the radio itself (it showed as a grey circle until you clicked elsewhere);
+   keyboard users get an outline around the whole option instead. */
+.seg input:focus{box-shadow:none;outline:none}
+.seg label:has(input:focus-visible){outline:3px solid var(--book-ink);outline-offset:2px}
 .book .btn{border-color:var(--book-btn);background:var(--book-btn);color:var(--book-btn-ink)}
 .book .btn:hover{background:transparent;color:var(--book-btn)}
 .form-msg{grid-column:1 / -1;margin:0;font-weight:600;min-height:1.5em}
@@ -171,10 +183,14 @@ footer .meta{text-align:right;line-height:1.8}
 .ptable tr:first-child th,.ptable tr:first-child td{border-top:3px solid var(--ink)}
 .note{font-size:15px;color:var(--ink-soft);max-width:62ch;margin:20px 0 0}
 .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:48px}
-.timeline{list-style:none;margin:0;padding:0;border-left:2px solid var(--ink)}
-.timeline li{position:relative;padding:0 0 22px 24px}
-.timeline li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
-.timeline b{display:block;font-stretch:125%;font-weight:800;text-transform:uppercase;font-size:14px}
+/* Plan timeline: the line runs from the first dot's centre to the last dot's centre, dots centred on it.
+   --c = vertical centre of the step title's first line (title line-height 20px). */
+.timeline{list-style:none;margin:0;padding:0;--c:10px}
+.timeline li{position:relative;padding:0 0 22px 28px}
+.timeline li:last-child{padding-bottom:0}
+.timeline li::before{content:"";box-sizing:border-box;position:absolute;left:0;top:calc(var(--c) - 7px);width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--ink);z-index:1}
+.timeline li:not(:last-child)::after{content:"";position:absolute;left:6px;width:2px;top:var(--c);bottom:calc(-1 * var(--c));background:var(--ink)}
+.timeline b{display:block;font-stretch:125%;font-weight:800;text-transform:uppercase;font-size:14px;line-height:20px}
 .timeline span{color:var(--ink-soft)}
 .bring{list-style:none;margin:0;padding:0}
 .bring li{padding:12px 0;border-bottom:1.5px solid var(--rule);color:var(--ink-soft)}
